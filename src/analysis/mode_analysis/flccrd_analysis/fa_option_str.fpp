@@ -2,7 +2,7 @@
 !
 !  Module   fa_option_str_mod
 !> @brief   structure of option information
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Tomoaki Yagi (TY)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -16,6 +16,7 @@ module fa_option_str_mod
 
   use select_atoms_str_mod
   use constants_mod
+  use string_mod, only: MaxFilename
 
   implicit none
   private
@@ -26,6 +27,11 @@ module fa_option_str_mod
     logical                       :: check_only
     integer                       :: vcv_matrix
     type(s_selatoms)              :: analysis_atom
+    character(4)                  :: mode
+    character(len=:), allocatable :: coordinate
+    integer                       :: time_lag
+    character(MaxFilename)        :: ticafile
+    character(MaxFilename)        :: meanfile
 
   end type s_option
 

@@ -2,7 +2,7 @@
 !
 !  Module   fa_control_mod
 !> @brief   read parameters and data for MD trajectory analysis
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Tomoaki Yagi (TY)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -60,7 +60,7 @@ contains
   !
   !  Subroutine    usage
   !> @brief        show usage of crd_convert
-  !! @authors      NT
+  !! @authors      NT, TY
   !! @param[in]    arg1 : arguments in execution
   !
   !======1=========2=========3=========4=========5=========6=========7=========8
@@ -103,6 +103,10 @@ contains
         call show_ctrl_input ('psf,ref,prmtop,ambcrd,grotop,grocrd,'//&
                               'pdb_ave,pdb_aft')
         call show_ctrl_output('pca,rms,vcv,crs')
+        write(MsgOut,'(A)') &
+          'ticafile       = output.tica    # time-lagged covariance matrix'
+        write(MsgOut,'(A)') &
+          'meanfile       = features.mean  # TICA training feature mean'
         call show_ctrl_trajectory
         call show_ctrl_selection
         call show_ctrl_fitting
@@ -134,7 +138,7 @@ contains
   !
   !  Subroutine    control
   !> @brief        open/read/close control files
-  !! @authors      NT
+  !! @authors      NT, TY
   !! @param[in]    filename  : file name of control file
   !! @param[inout] ctrl_data : information of control parameters
   !
@@ -164,7 +168,17 @@ contains
 
     ! read output section
     !
+    ! Read tool-specific paths before the common OUTPUT section validation.
+    call begin_ctrlfile_section(handle, 'OUTPUT')
+    call read_ctrlfile_string(handle, 'OUTPUT', 'ticafile', &
+                              ctrl_data%opt_info%ticafile)
+    call read_ctrlfile_string(handle, 'OUTPUT', 'meanfile', &
+                              ctrl_data%opt_info%meanfile)
     call read_ctrl_output(handle, ctrl_data%out_info)
+    if (len_trim(ctrl_data%opt_info%ticafile) > 0) &
+      write(MsgOut,'(A,A)') '  ticafile = ', trim(ctrl_data%opt_info%ticafile)
+    if (len_trim(ctrl_data%opt_info%meanfile) > 0) &
+      write(MsgOut,'(A,A)') '  meanfile = ', trim(ctrl_data%opt_info%meanfile)
 
     ! read trajectory section
     !
