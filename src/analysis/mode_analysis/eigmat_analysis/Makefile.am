@@ -1,7 +1,7 @@
 #--------1---------2---------3---------4---------5---------6---------7---------8
 #
 #  File     : Makefile.am
-#  Authors  : NT
+#  Authors  : NT, TY
 #
 #  (c) Copyright 2014 RIKEN. All rights reserved.
 #
@@ -18,6 +18,7 @@ bin_PROGRAMS = eigmat_analysis
 include $(top_srcdir)/src/mk/common-analysis.am
 
 eigmat_analysis_SOURCES = \
+        ea_option.fpp \
         ea_control.fpp \
         ea_setup.fpp \
         ea_analyze.fpp \

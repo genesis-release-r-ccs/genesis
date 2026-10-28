@@ -2,7 +2,7 @@
 !
 !> Program  ea_main
 !! @brief   analysis PCA file
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Tomoaki Yagi (TY)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -14,6 +14,7 @@
 
 program ea_main
 
+  use ea_option_mod
   use ea_analyze_mod
   use ea_setup_mod
   use ea_control_mod
@@ -31,6 +32,7 @@ program ea_main
   type(s_ctrl_data)      :: ctrl_data
   type(s_input)          :: input
   type(s_output)         :: output
+  type(s_option)         :: option
 
 
   my_city_rank = 0
@@ -56,7 +58,7 @@ program ea_main
   write(MsgOut,'(A)') '[STEP2] Set Relevant Variables and Structures'
   write(MsgOut,'(A)') ' '
 
-  call setup(ctrl_data, input, output)
+  call setup(ctrl_data, input, option, output)
 
 
   ! [Step3] Analyze trajectory
@@ -64,7 +66,7 @@ program ea_main
   write(MsgOut,'(A)') '[STEP3] Analysis trajectory files'
   write(MsgOut,'(A)') ' '
 
-  call analyze(input, output)
+  call analyze(input, option, output)
 
   stop
 

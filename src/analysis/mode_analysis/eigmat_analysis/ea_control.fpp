@@ -2,7 +2,7 @@
 !
 !  Module   ea_control_mod
 !> @brief   read parameters and data for MD trajectory analysis
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Tomoaki Yagi (TY)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -14,6 +14,7 @@
 
 module ea_control_mod
 
+  use ea_option_mod
   use output_mod
   use input_mod
   use fileio_control_mod
@@ -32,6 +33,9 @@ module ea_control_mod
     ! data for section output
     type(s_out_info)      :: out_info
 
+    ! data for section option
+    type(s_opt_info)      :: opt_info
+
   end type s_ctrl_data
 
   ! subroutines
@@ -44,7 +48,7 @@ contains
   !
   !  Subroutine    usage
   !> @brief        show usage of crd_convert
-  !! @authors      NT
+  !! @authors      NT, TY
   !! @param[in]    arg1 : arguments in execution
   !
   !======1=========2=========3=========4=========5=========6=========7=========8
@@ -85,7 +89,10 @@ contains
         write(MsgOut,'(A)') ' '
 
         call show_ctrl_input ('pca')
+        write(MsgOut, '(A)') &
+          'ticafile       = input.tica     # time-lagged covariance matrix'
         call show_ctrl_output('val,vec,cnt')
+        call show_ctrl_option
 
       endif
 
@@ -112,7 +119,7 @@ contains
   !
   !  Subroutine    control
   !> @brief        open/read/close control files
-  !! @authors      NT
+  !! @authors      NT, TY
   !! @param[in]    filename  : file name of control file
   !! @param[inout] ctrl_data : information of control parameters
   !
@@ -138,7 +145,16 @@ contains
 
     ! read input section
     !
+    ! Register the tool-specific path before common INPUT section validation.
+    call begin_ctrlfile_section(handle, 'INPUT')
+    call read_ctrlfile_string(handle, 'INPUT', 'ticafile', &
+                              ctrl_data%opt_info%ticafile)
     call read_ctrl_input(handle, ctrl_data%inp_info)
+
+    ! read option section
+    !
+    call read_ctrl_option(handle, ctrl_data%opt_info)
+
 
     ! read output section
     !
