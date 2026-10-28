@@ -2,7 +2,7 @@
 !
 !  Module   pa_option_mod
 !> @brief   module for analysis options
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Tomoaki Yagi (TY)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -34,6 +34,9 @@ module pa_option_mod
     integer                         :: vcv_matrix    = VcvMatrixGlobal
     integer                         :: num_pca       = 1
     integer                         :: analysis_atom = 2
+    character(4)                    :: mode          = 'PCA'
+    character(len=:), allocatable   :: coordinate
+    character(MaxFilename)          :: meanfile      = ''
   end type s_opt_info
 
   ! subroutines
@@ -47,7 +50,7 @@ contains
   !
   !  Subroutine    show_ctrl_option
   !> @brief        show control parameters in OPTION section
-  !! @authors      NT
+  !! @authors      NT, TY
   !
   !======1=========2=========3=========4=========5=========6=========7=========8
 
@@ -61,6 +64,8 @@ contains
     write(MsgOut,'(A)') 'vcv_matrix     = GLOBAL          # (GLOBAL/LOCAL)'
     write(MsgOut,'(A)') '                                 # GLOBAL analyzes analysis_atoms'
     write(MsgOut,'(A)') '                                 # LOCAL  analyzes fitting_atoms'
+    write(MsgOut,'(A)') 'mode           = PCA            # PCA or TICA; TICA requires INPUT meanfile'
+    write(MsgOut,'(A)') 'coordinate     = cartesian      # cartesian or dihedral'
     write(MsgOut,'(A)') ' '
 
     return
@@ -71,7 +76,7 @@ contains
   !
   !  Subroutine    read_ctrl_option
   !> @brief        read control parameters in OPTION section
-  !! @authors      NT
+  !! @authors      NT, TY
   !! @param[in]    handle   : unit number of control file
   !! @param[out]   opt_info : OPTION section control parameters information
   !
@@ -85,6 +90,9 @@ contains
     ! formal argments
     integer,                 intent(in)    :: handle
     type(s_opt_info),        intent(inout) :: opt_info
+
+    allocate(character(len=10) :: opt_info%coordinate)
+    opt_info%coordinate(:) = 'cartesian'
 
 
     ! read parameters
@@ -106,6 +114,11 @@ contains
 
     call read_ctrlfile_integer(handle, Section, 'analysis_atom', &
                                opt_info%analysis_atom)
+
+    call read_ctrlfile_string(handle, Section, 'mode', opt_info%mode)
+
+    call read_ctrlfile_string(handle, Section, 'coordinate', &
+                               opt_info%coordinate)
 
     call end_ctrlfile_section(handle)
 
@@ -133,6 +146,9 @@ contains
     write(MsgOut,'(A20,A5,I0)') &
                     '  analysis atom   = ', 'group', opt_info%analysis_atom
 
+    write(MsgOut,'(A20,A)') '  mode            = ', opt_info%mode
+    write(MsgOut,'(A20,A)') '  coordinate      = ', opt_info%coordinate
+
     write(MsgOut,'(A)') ''
 
     return
@@ -143,7 +159,7 @@ contains
   !
   !  Subroutine    setup_option
   !> @brief        setup option information
-  !! @authors      NT
+  !! @authors      NT, TY
   !! @param[in]    opt_info : OPTION section control parameters information
   !! @param[in]    sel_info : SELECTION section control parameters information
   !! @param[in]    molecule : molecule information
@@ -159,6 +175,13 @@ contains
     type(s_molecule),        intent(in)    :: molecule
     type(s_option),          intent(inout) :: option
 
+
+    ! setup analysis mode, coordinate features and training mean input path
+    !
+    allocate(character(len=10) :: option%coordinate)
+    option%mode       = opt_info%mode
+    option%coordinate = opt_info%coordinate
+    option%meanfile   = opt_info%meanfile
 
     ! check only
     option%check_only = opt_info%check_only
