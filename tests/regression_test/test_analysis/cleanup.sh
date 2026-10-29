@@ -13,6 +13,8 @@ rm test_remd_convert/APP/*.dcd
 rm test_kmeans_clustering/BPTI/output*
 rm test_flccrd_analysis/BPTI/output*
 rm test_eigmat_analysis/APP/output*
+rm test_flccrd_analysis/BPTI_TICA_*/output*
+rm test_eigmat_analysis/BPTI_TICA_*/output*
 rm test_rpath_generator/AdK/*.rst
 rm test_rpath_generator/AdK/*.pdb
 rm test_pathcv_analysis/path/*.pathcv

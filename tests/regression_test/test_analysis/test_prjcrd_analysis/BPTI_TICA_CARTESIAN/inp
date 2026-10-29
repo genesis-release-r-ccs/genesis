@@ -1,0 +1,35 @@
+[INPUT]
+psffile = ../../trajectories/BPTI_charmm/BPTI_ionize.psf
+reffile = ../../trajectories/BPTI_charmm/BPTI_ionize.pdb
+pdb_aftfile = ../BPTI/input_aft.pdb
+valfile = input.val
+vecfile = input.vec
+meanfile = input.mean
+
+[OUTPUT]
+prjfile = out
+
+[TRAJECTORY]
+trjfile1 = ../../trajectories/BPTI_charmm/BPTI_run.dcd
+md_step1 = 10
+mdout_period1 = 1
+ana_period1 = 1
+repeat1 = 1
+trj_format = DCD
+trj_type = COOR+BOX
+trj_natom = 0
+
+[SELECTION]
+group1 = an:CA
+
+[FITTING]
+fitting_method = TR+ROT
+fitting_atom = 1
+mass_weight = NO
+
+[OPTION]
+mode = TICA
+coordinate = cartesian
+analysis_atom = 1
+vcv_matrix = GLOBAL
+num_pca = 2

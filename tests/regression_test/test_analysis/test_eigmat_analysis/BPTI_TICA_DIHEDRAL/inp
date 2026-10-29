@@ -1,0 +1,11 @@
+[INPUT]
+pcafile = input.pca
+ticafile = input.tica
+
+[OUTPUT]
+valfile = out
+vecfile = output.vec
+cntfile = output.cnt
+
+[OPTION]
+mode = TICA

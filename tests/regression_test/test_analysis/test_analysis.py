@@ -152,6 +152,16 @@ class TestAnalysisProgramBase(TestAnalysisProgramPreBase):
         tolerance = tuple(map(float, tolerance))
         minimal_tolerance = min(tolerance)
 
+        # Equal-|lambda| TICA modes can exchange order between eigensolvers.
+        # Check the signed eigenvalue set and the required absolute ordering.
+        if config.getboolean(section_name, "compare_eigenvalues"):
+            values = [float(line) for line in out_lines]
+            self.assertTrue(all(abs(a) + minimal_tolerance >= abs(b)
+                                for a, b in zip(values, values[1:])),
+                            "Eigenvalues are not ordered by absolute value")
+            ref_lines.sort(key=float)
+            out_lines.sort(key=float)
+
         for irow, (rline, oline) in enumerate(zip(ref_lines, out_lines)):
             rdata = rline.split()
             odata = oline.split()
