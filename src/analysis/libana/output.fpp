@@ -2,7 +2,7 @@
 !
 !  Module   output_mod
 !> @brief   output data for analysis
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Shingo Ito (SI)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -28,6 +28,7 @@ module output_mod
 
   ! structures
   type, public :: s_out_info
+    character(MaxFilename) :: abmdfile     = ''
     character(MaxFilename) :: ambcrdfile   = ''
     character(MaxFilename) :: angfile      = ''
     character(MaxFilename) :: cntfile      = ''
@@ -67,6 +68,7 @@ module output_mod
     character(MaxFilename) :: qmmm_psffile = ''
     character(MaxFilename) :: qmmm_pdbfile = ''
     character(MaxFilename) :: qntfile      = ''
+    character(MaxFilename) :: reacfile     = ''
     character(MaxFilename) :: rdffile      = ''
     character(MaxFilename) :: rmsfile      = ''
     character(MaxFilename) :: rgfile       = ''
@@ -384,6 +386,9 @@ contains
     !
     call begin_ctrlfile_section(handle, Section)
 
+    call read_ctrlfile_string(handle, Section, 'Abmdfile',    &
+         out_info%abmdfile)
+
     call read_ctrlfile_string(handle, Section, 'Ambcrdfile',  &
          out_info%ambcrdfile)
     call read_ctrlfile_string(handle, Section, 'Angfile',     &
@@ -458,6 +463,8 @@ contains
          out_info%qmmm_pdbfile)
     call read_ctrlfile_string(handle, Section, 'Qntfile',     &
          out_info%qntfile)
+    call read_ctrlfile_string(handle, Section, 'Reacfile',    &
+         out_info%reacfile)
     call read_ctrlfile_string(handle, Section, 'Rdffile',     &
          out_info%rdffile)
     call read_ctrlfile_string(handle, Section, 'Rmsfile',     &
@@ -511,6 +518,8 @@ contains
 
     if (main_rank) then
       write(MsgOut,'(A)') 'Read_Ctrl_Output> Output Files'
+      if (len_trim(out_info%abmdfile) > 0) &
+        write(MsgOut,'(A20,A)') '  abmdfile        = ', trim(out_info%abmdfile)
       if (len_trim(out_info%ambcrdfile) > 0) &
         write(MsgOut,'(A20,A)') '  ambcrdfile      = ', trim(out_info%ambcrdfile)
       if (len_trim(out_info%angfile) > 0) &
@@ -590,6 +599,8 @@ contains
         write(MsgOut,'(A20,A)') '  qntfile         = ', trim(out_info%qntfile)
       if (len_trim(out_info%rdffile) > 0) &
         write(MsgOut,'(A20,A)') '  rdffile         = ', trim(out_info%rdffile)
+      if (len_trim(out_info%reacfile) > 0) &
+        write(MsgOut,'(A20,A)') '  reacfile        = ', trim(out_info%reacfile)
       if (len_trim(out_info%rmsfile) > 0) &
         write(MsgOut,'(A20,A)') '  rmsfile         = ', trim(out_info%rmsfile)
       if (len_trim(out_info%rgfile) > 0) &
@@ -773,6 +784,7 @@ contains
     type(s_output),          intent(inout) :: output
 
 
+    output%abmdfile     = out_info%abmdfile
     output%ambcrdfile   = out_info%ambcrdfile
     output%angfile      = out_info%angfile
     output%cntfile      = out_info%cntfile
@@ -812,6 +824,7 @@ contains
     output%qmmm_pdbfile = out_info%qmmm_pdbfile
     output%qntfile      = out_info%qntfile
     output%rdffile      = out_info%rdffile
+    output%reacfile     = out_info%reacfile
     output%rmsfile      = out_info%rmsfile
     output%rgfile       = out_info%rgfile
     output%rstfile      = out_info%rstfile

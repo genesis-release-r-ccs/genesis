@@ -2,7 +2,7 @@
 !
 !  Module   input_str_mod
 !> @brief   structure of input information
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Shingo Ito (SI)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -22,6 +22,7 @@ module input_str_mod
 
   ! structures
   type, public :: s_input
+    character(MaxFilename) :: abmdfile
     character(MaxFilename) :: ambcrdfile
     character(MaxFilename) :: ambreffile
     character(MaxFilename) :: atpfile
@@ -52,6 +53,7 @@ module input_str_mod
     character(MaxFilename) :: prmtopfile
     character(MaxFilename) :: psffile
     character(MaxFilename) :: radfile
+    character(MaxFilename) :: reacfile
     character(MaxFilename) :: refenefile
     character(MaxFilename) :: reffile
     character(MaxFilename) :: fitfile

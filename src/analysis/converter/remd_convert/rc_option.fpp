@@ -2,7 +2,7 @@
 !
 !  Module   rc_option_mod
 !> @brief   module for REMD trajectory conversion options
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Shingo Ito (SI)
 ! 
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -42,6 +42,8 @@ module rc_option_mod
     integer             :: crdout_period   = 0
     integer             :: eneout_period   = 0
     integer             :: logout_period   = 0
+    integer             :: abmdout_period  = 0
+    integer             :: reacout_period  = 0
     integer             :: trjout_period   = 0
     integer             :: trjout_format   = TrjFormatDCD
     integer             :: trjout_type     = TrjTypeCoorBox
@@ -63,7 +65,7 @@ contains
   !
   !  Subroutine    show_ctrl_option
   !> @brief        show control parameters in OPTION section
-  !! @authors      NT
+  !! @authors      NT, SI
   !
   !======1=========2=========3=========4=========5=========6=========7=========8
   
@@ -80,6 +82,8 @@ contains
     write(MsgOut,'(A)') 'crdout_period   = 0              # crdout_period in [DYNAMICS]'
     write(MsgOut,'(A)') 'eneout_period   = 0              # eneout_period in [DYNAMICS]'
     write(MsgOut,'(A)') 'logout_period   = 0              # output frequency of logfile'
+    write(MsgOut,'(A)') 'abmdout_period  = 0              # output frequency of logfile for bias potential for ABMD'
+    write(MsgOut,'(A)') 'reacout_period  = 0              # output frequency of logfile for reaction coordinate for ABMD'    
     write(MsgOut,'(A)') 'trjout_period   = 0              # output frequency of trjfile'
     write(MsgOut,'(A)') 'trjout_format   = DCD            # (PDB/DCD)'
     write(MsgOut,'(A)') 'trjout_type     = COOR+BOX       # (COOR/COOR+BOX)'
@@ -98,7 +102,7 @@ contains
   !
   !  Subroutine    read_ctrl_option
   !> @brief        read control parameters in OPTION section
-  !! @authors      NT
+  !! @authors      NT, SI
   !! @param[in]    handle   : unit number of control file
   !! @param[out]   opt_info : OPTION section control parameters information
   !
@@ -134,7 +138,7 @@ contains
 
     call read_ctrlfile_integer(handle, Section, 'num_replicas',    &
                                opt_info%num_replicas)
-
+                           
     call read_ctrlfile_integer(handle, Section, 'nsteps',          &
                                opt_info%nsteps)
 
@@ -149,6 +153,12 @@ contains
 
     call read_ctrlfile_integer(handle, Section, 'logout_period',   &
                                opt_info%logout_period)
+
+    call read_ctrlfile_integer(handle, Section, 'abmdout_period',   &
+                               opt_info%abmdout_period)    
+
+    call read_ctrlfile_integer(handle, Section, 'reacout_period',   &
+                               opt_info%reacout_period)
 
     call read_ctrlfile_integer(handle, Section, 'trjout_period',   &
                                opt_info%trjout_period)
@@ -197,7 +207,7 @@ contains
     write(MsgOut,'(A20,A10)')  '  convert ids     = ', &
          opt_info%convert_ids
     write(MsgOut,'(A20,I10)')  '  num_replicas    = ', &
-         opt_info%num_replicas
+         opt_info%num_replicas    
     write(MsgOut,'(A20,I10)')  '  nsteps          = ', &
          opt_info%nsteps
     write(MsgOut,'(A20,I10)')  '  exchange_period = ', &
@@ -208,6 +218,10 @@ contains
          opt_info%eneout_period
     write(MsgOut,'(A20,I10)')  '  logout_period   = ', &
          opt_info%logout_period
+    write(MsgOut,'(A20,I10)')  '  abmdout_period   = ', &
+         opt_info%abmdout_period
+    write(MsgOut,'(A20,I10)')  '  reacout_period   = ', &
+         opt_info%reacout_period          
     write(MsgOut,'(A20,I10)')  '  trjout_period   = ', &
          opt_info%trjout_period
     write(MsgOut,'(A20,A10)')  '  trjout format   = ', &
@@ -241,7 +255,7 @@ contains
   !
   !  Subroutine    setup_option
   !> @brief        setup option information
-  !! @authors      NT
+  !! @authors      NT, SI
   !! @param[in]    opt_info : OPTION section control parameters information
   !! @param[in]    sel_info : SELECTION section control parameters information
   !! @param[in]    out_info : OUTPUT section control parameters information
@@ -285,6 +299,10 @@ contains
     option%crdout_period   = opt_info%crdout_period
     option%eneout_period   = opt_info%eneout_period
 
+    ! ABMD information
+    option%abmdout_period  = opt_info%abmdout_period
+    option%reacout_period  = opt_info%reacout_period
+        
     ! logfile output frequency
     if (opt_info%logout_period == 0) then
       option%logout_period   = opt_info%eneout_period

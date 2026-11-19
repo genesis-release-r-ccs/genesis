@@ -2,7 +2,7 @@
 ! 
 !> Program  rc_main
 !! @brief   convert REMD trajectory files
-!! @authors Norio Takase (NT), Yuji Sugita (YS)
+!! @authors Norio Takase (NT), Yuji Sugita (YS), Shingo Ito (SI)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -26,6 +26,7 @@ program rc_main
   use string_mod
   use messages_mod
   use mpi_parallel_mod
+  use abmd_str_mod
 
   implicit none
 
@@ -38,6 +39,7 @@ program rc_main
   type(s_option)         :: option
   type(s_input)          :: input
   type(s_output)         :: output
+  type(s_abmd)           :: abmd
 
 
   my_city_rank = 0
@@ -82,7 +84,8 @@ program rc_main
                option,     &
                molecule,   &
                trajectory, &
-               fitting)
+               fitting,    &
+               abmd)
 
 
   ! [Step4] Deallocate memory

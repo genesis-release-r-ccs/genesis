@@ -2,7 +2,7 @@
 !
 !  Module   output_str_mod
 !> @brief   structure of output information
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Shingo Ito (SI)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -22,6 +22,7 @@ module output_str_mod
 
   ! structures
   type, public :: s_output
+    character(MaxFilename) :: abmdfile
     character(MaxFilename) :: ambcrdfile
     character(MaxFilename) :: angfile
     character(MaxFilename) :: cntfile
@@ -61,6 +62,7 @@ module output_str_mod
     character(MaxFilename) :: qmmm_psffile
     character(MaxFilename) :: qmmm_pdbfile
     character(MaxFilename) :: qntfile
+    character(MaxFilename) :: reacfile
     character(MaxFilename) :: rdffile
     character(MaxFilename) :: rmsfile
     character(MaxFilename) :: rgfile

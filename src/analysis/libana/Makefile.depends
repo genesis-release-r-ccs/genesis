@@ -1,3 +1,5 @@
+abmd_str.o: abmd_str.fpp  
+abmd_str_mod.mod: abmd_str.fpp abmd_str.o
 analysis_timers.o: analysis_timers.fpp  
 analysis_timers_mod.mod: analysis_timers.fpp analysis_timers.o
 fileio_atp.o: fileio_atp.fpp  

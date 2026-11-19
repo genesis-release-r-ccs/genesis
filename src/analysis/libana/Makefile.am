@@ -26,7 +26,8 @@ libana_a_SOURCES = \
 	output.fpp \
 	trajectory.fpp \
 	pbc_correct.fpp \
-	analysis_timers.fpp
+	analysis_timers.fpp \
+	abmd_str.fpp
 
 EXTRA_DIST = \
 	Makefile.depends 

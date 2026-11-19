@@ -2,7 +2,7 @@
 !
 !  Module   rc_option_str_mod
 !> @brief   structure of option information
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Shingo Ito (SI)
 !
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -34,6 +34,8 @@ module rc_option_str_mod
     integer                :: crdout_period
     integer                :: eneout_period
     integer                :: logout_period
+    integer                :: abmdout_period
+    integer                :: reacout_period    
     integer                :: trjout_period
     integer                :: trjout_format
     integer                :: trjout_type

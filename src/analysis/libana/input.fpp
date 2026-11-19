@@ -2,7 +2,7 @@
 !
 !  Module   input_mod
 !> @brief   input parameters and data for analysis
-!! @authors Norio Takase (NT)
+!! @authors Norio Takase (NT), Shingo Ito (SI)
 ! 
 !  (c) Copyright 2014 RIKEN. All rights reserved.
 !
@@ -36,6 +36,7 @@ module input_mod
 
   ! structures
   type, public :: s_inp_info
+    character(MaxFilename) :: abmdfile   = ''
     character(MaxFilename) :: ambcrdfile  = ''
     character(MaxFilename) :: ambreffile  = ''
     character(MaxFilename) :: atpfile     = ''
@@ -66,6 +67,7 @@ module input_mod
     character(MaxFilename) :: prmtopfile  = ''
     character(MaxFilename) :: psffile     = ''
     character(MaxFilename) :: radfile     = ''
+    character(MaxFilename) :: reacfile    = ''
     character(MaxFilename) :: refenefile  = ''
     character(MaxFilename) :: reffile     = ''
     character(MaxFilename) :: fitfile     = ''
@@ -314,6 +316,9 @@ contains
     ! 
     call begin_ctrlfile_section(handle, Section)
 
+    call read_ctrlfile_string(handle, Section, 'Abmdfile', &
+         inp_info%abmdfile)
+
     call read_ctrlfile_string(handle, Section, 'Ambcrdfile', &
          inp_info%ambcrdfile)
     call read_ctrlfile_string(handle, Section, 'Ambreffile', &
@@ -376,6 +381,8 @@ contains
          inp_info%psffile)
     call read_ctrlfile_string(handle, Section, 'Radfile', &
          inp_info%radfile)
+    call read_ctrlfile_string(handle, Section, 'Reacfile', &
+         inp_info%reacfile)
     call read_ctrlfile_string(handle, Section, 'Refenefile', &
          inp_info%refenefile)      
     call read_ctrlfile_string(handle, Section, 'Reffile', &
@@ -410,6 +417,8 @@ contains
     !
     if (main_rank) then
       write(MsgOut,'(A)') 'Read_Ctrl_Input> Input Files'
+      if (len_trim(inp_info%abmdfile) > 0) &
+        write(MsgOut,'(A20,A)') '  abmdfile        = ', trim(inp_info%abmdfile)
       if (len_trim(inp_info%ambcrdfile) > 0) &
         write(MsgOut,'(A20,A)') '  ambcrdfile      = ', trim(inp_info%ambcrdfile)
       if (len_trim(inp_info%ambreffile) > 0) &
@@ -468,6 +477,8 @@ contains
         write(MsgOut,'(A20,A)') '  psffile         = ', trim(inp_info%psffile)
       if (len_trim(inp_info%radfile) > 0) &
         write(MsgOut,'(A20,A)') '  radfile         = ', trim(inp_info%radfile)
+      if (len_trim(inp_info%reacfile) > 0) &
+        write(MsgOut,'(A20,A)') '  reacfile        = ', trim(inp_info%reacfile)
       if (len_trim(inp_info%refenefile) > 0) &
         write(MsgOut,'(A20,A)') '  refenefile      = ', trim(inp_info%refenefile)        
       if (len_trim(inp_info%reffile) > 0) &
@@ -505,7 +516,7 @@ contains
   !
   !  Subroutine    setup_input
   !> @brief        setup input files
-  !! @authors      NT
+  !! @authors      NT, SI
   !! @param[in]    inp_info : INPUT section control parameters information
   !! @param[out]   input    : input information
   !
@@ -518,6 +529,7 @@ contains
     type(s_input),           intent(inout) :: input
 
 
+    input%abmdfile    = inp_info%abmdfile
     input%ambcrdfile  = inp_info%ambcrdfile
     input%ambreffile  = inp_info%ambreffile
     input%atpfile     = inp_info%atpfile
@@ -548,6 +560,7 @@ contains
     input%prmtopfile  = inp_info%prmtopfile
     input%psffile     = inp_info%psffile
     input%radfile     = inp_info%radfile
+    input%reacfile    = inp_info%reacfile
     input%refenefile  = inp_info%refenefile    
     input%reffile     = inp_info%reffile
     input%fitfile     = inp_info%fitfile
