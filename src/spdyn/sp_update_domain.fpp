@@ -104,7 +104,12 @@ contains
       end if
 #endif
 
-      if (istep == update_period) then
+      ! allocate buffers for atom migration at the first update
+      !   (checked by allocation status instead of istep == update_period,
+      !    because the first call may come at a later step, e.g. RESPA with
+      !    nbupdate_period = elec_long_period)
+      !
+      if (.not. allocated(domain%ptl_exit)) then
         call alloc_domain(domain, DomainPtlMove, MaxAtom, ncell+nb, ncell)
         call alloc_domain(domain, DomainWaterMove, ncell+nb, ncell, &
                           water_atom)
@@ -303,7 +308,10 @@ contains
 
       pairlist%univ_update = 1
 
-      if (istep == update_period) then
+      ! allocate buffers for atom migration at the first update
+      !   (checked by allocation status instead of istep == update_period)
+      !
+      if (.not. allocated(domain%ptl_exit)) then
 
         ! FEP
         call alloc_domain(domain, DomainPtlMove_FEP, ncell+nb, ncell, 1)
