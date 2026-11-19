@@ -306,14 +306,18 @@ contains
         !
         if (((i==istart) .and. (j /= 1)) .or. (i > istart)) then
           if (enefunc%abmd_use) then
+            ! xi and ABMD force are evaluated at every inner step
+            ! (compute_energy_short), so output/update use the inner step
             if(present(remd)) then
               call output_reac((istep-1), output, dynvars, enefunc, remd=remd)
               call update_abmd_vverlet(dynvars, dynamics, ensemble, domain, &
-                                       enefunc, output, remd=remd)
+                                       enefunc, output, remd=remd,         &
+                                       step=(istep-1))
             else if(present(bias)) then
               call output_reac((istep-1),output, dynvars, enefunc, bias=bias)
               call update_abmd_vverlet(dynvars, dynamics, ensemble, domain, &
-                                       enefunc, output, bias=bias)
+                                       enefunc, output, bias=bias,         &
+                                       step=(istep-1))
             end if
           endif
         end if
@@ -3398,11 +3402,12 @@ contains
   !! @param[in]    remd        : REMD information
   !! @param[inout] enefunc     : energy information
   !! @param[inout] output      : output information
+  !! @param[in]    step        : MD step (optional, default: dynvars%step)
   !
   !======1=========2=========3=========4=========5=========6=========7=========8
  
   subroutine update_abmd_vverlet(dynvars, dynamics, ensemble, domain, &
-                                 enefunc, output, remd, bias)
+                                 enefunc, output, remd, bias, step)
 
     ! formal arguments
     type(s_dynvars),  target, intent(in)    :: dynvars
@@ -3413,16 +3418,22 @@ contains
     type(s_output),           intent(inout) :: output
     type(s_remd),   optional, intent(in)    :: remd
     type(s_bias),   optional, intent(in)    :: bias
+    integer,        optional, intent(in)    :: step
 
     ! local variables
     type(s_enefunc_abmd), pointer    :: abmd
     integer                          :: num_degree
+    integer                          :: istep
     real(dp)                         :: kbT
 
     abmd => enefunc%abmd
 
+    ! MD step used for the output/update decision
+    istep = dynvars%step
+    if (present(step)) istep = step
+
     ! output the bias potential
-    call output_abmd(dynvars, enefunc, output)
+    call output_abmd(dynvars, enefunc, output, step=istep)
 
     ! output spline coefficients
     !if ( .not. present (bias)) then
@@ -3437,7 +3448,7 @@ contains
     !endif
     !kbT = 2.0_dp*dynvars%ekin/real(num_degree,dp)
     kbT = ensemble%temperature * KBOLTZ
-    if  (mod(dynvars%step,enefunc%abmd%update_period) == 0) then      
+    if  (mod(istep,enefunc%abmd%update_period) == 0) then      
       if (present(remd)) then
         call update_enefunc_abmd(dynvars, dynamics, kbT, enefunc, remd=remd)
       else if (present(bias)) then

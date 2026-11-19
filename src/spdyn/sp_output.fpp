@@ -1657,7 +1657,8 @@ contains
 
     if (.not. output%reacout) return
     reac_coord => enefunc%reac_coord
-    if (mod(dynvars%step, reac_coord%monitor_period) /= 0) then
+    ! use the step passed by the caller (inner step for RESPA)
+    if (mod(step, reac_coord%monitor_period) /= 0) then
       return
     endif
     
@@ -1695,17 +1696,20 @@ contains
   !! @param[in]    dynvars  : dynamic variables information
   !! @param[in]    enefunc  : potential energy functions information
   !! @param[inout] output   : output information
+  !! @param[in]    step     : MD step (optional, default: dynvars%step)
   !
   !======1=========2=========3=========4=========5=========6=========7=========8
 
-  subroutine output_abmd(dynvars, enefunc, output)
+  subroutine output_abmd(dynvars, enefunc, output, step)
 
     ! formal arguments
     type(s_dynvars),         intent(in)    :: dynvars
     type(s_enefunc),target,  intent(in)    :: enefunc
     type(s_output),          intent(inout) :: output
+    integer,       optional, intent(in)    :: step
 
     ! local variables
+    integer                             :: istep
     character(16)                       :: chrnreac
     type(s_enefunc_abmd),       pointer :: abmd
     type(s_enefunc_reac_coord), pointer :: reac
@@ -1717,8 +1721,10 @@ contains
     real(dp),               allocatable :: utmp(:)
 
     if (.not. output%abmdout) return
+    istep   =  dynvars%step
+    if (present(step)) istep = step
     abmd    => enefunc%abmd
-    if (mod(dynvars%step, abmd%monitor_period) /= 0) then
+    if (mod(istep, abmd%monitor_period) /= 0) then
       return
     endif
     reac    => enefunc%reac_coord
@@ -1751,7 +1757,7 @@ contains
 
     icount = 0
     write(chrnreac,*) abmd%nreac_coord+1
-    write(output%abmdunit,'(a,i10,f20.5)') '# STEP,  U ',dynvars%step, abmd%u
+    write(output%abmdunit,'(a,i10,f20.5)') '# STEP,  U ',istep, abmd%u
 
     combo:do i = 1, abmd%nreac_coord_comb
       call bspline_resolve_indices(i, abmd%nreac_coord, abmd%nxi, indices)

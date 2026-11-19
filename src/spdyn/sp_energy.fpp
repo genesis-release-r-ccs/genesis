@@ -3816,6 +3816,13 @@ contains
                               energy%rmsd, energy%restraint_distance,&
                               energy%restraint_emfit, energy%emcorr)
 
+    ! reaction coordinates for ABMD (evaluated at every inner step of RESPA)
+    !
+    if (enefunc%reac_coord%reac_coord_flag) then
+      call compute_energy_reac_coord(.true., .true., domain, boundary, &
+                    enefunc, coord, force_omp, virial_omp)
+    endif
+
     ! finish GPU
     !
     if (domain%nonbond_kernel == NBK_GPU .and. enefunc%pme_use) then
@@ -3961,6 +3968,12 @@ contains
       !$omp end parallel
 
     end if
+    ! ABMD bias potential (evaluated at every inner step of RESPA)
+    !
+    if (enefunc%abmd_use) then
+      call compute_bias_potential_abmd(domain, enefunc, energy, force, virial)
+    endif
+
 #ifdef NVTX
     call nvtxEndRange
 #endif
@@ -4501,6 +4514,13 @@ contains
                               energy%rmsd, energy%restraint_distance,&
                               energy%restraint_emfit, energy%emcorr)
 
+    ! reaction coordinates for ABMD (evaluated at every inner step of RESPA)
+    !
+    if (enefunc%reac_coord%reac_coord_flag) then
+      call compute_energy_reac_coord(.true., .true., domain, boundary, &
+                    enefunc, coord, force_omp, virial_omp)
+    endif
+
     ! finish GPU
     !
     if (domain%nonbond_kernel == NBK_GPU .and. enefunc%pme_use) then
@@ -4652,6 +4672,12 @@ contains
       !$omp end parallel
 
     end if
+    ! ABMD bias potential (evaluated at every inner step of RESPA)
+    !
+    if (enefunc%abmd_use) then
+      call compute_bias_potential_abmd(domain, enefunc, energy, force, virial)
+    endif
+
 #ifdef NVTX
     call nvtxEndRange
 #endif
