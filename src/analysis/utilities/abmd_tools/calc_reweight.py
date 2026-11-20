@@ -41,6 +41,15 @@ Typical usage:
 For MW/BE-ABMD, meta_log.out may instead list remlog files. The same parser
 is used for both normal logs and remlogs.
 
+Alignment:
+  The i-th .bp file is paired with the i-th log/remlog file (one chunk per
+  run), so both meta files must list the same number of files in the same
+  order. Within each chunk, BP snapshots and log records are paired by STEP,
+  because STEP restarts from 1 in each restarted run. STEP 0 is ignored, and
+  duplicate STEP records in a chunk are skipped (the first one is kept).
+  STEP values found in only one of the two files are an error unless
+  --allow-unmatched is given.
+
 IMPORTANT:
   This script DOES NOT normalize the weights to sum to 1.
   It writes log_weight and relative_weight for this walker/replica.
@@ -180,7 +189,7 @@ def parse_bp_file(path, fix=0.0):
 def load_bp_series(path, fix=0.0):
     files = validate_meta_paths(path, "bp")
 
-    all_records = []
+    chunks = []
     ref_nrc = None
     ref_bins = None
 
@@ -196,9 +205,9 @@ def load_bp_series(path, fix=0.0):
             if bins and ref_bins and bins != ref_bins:
                 raise ValueError(f"Grid dimensions changed between BP chunks: {fp}")
 
-        all_records.extend(records)
+        chunks.append(records)
 
-    return all_records, files, ref_nrc, ref_bins
+    return chunks, files, ref_nrc, ref_bins
 
 
 def parse_genesis_log_file(path):
@@ -255,10 +264,57 @@ def load_log_series(path):
     # --log-meta-file is always a meta file. Each listed file may be either
     # a normal GENESIS output log or a remlog; parse by contents, not filename.
     files = validate_meta_paths(path, "log")
-    records = []
-    for fp in files:
-        records.extend(parse_genesis_log_file(fp))
-    return records, files
+    chunks = [parse_genesis_log_file(fp) for fp in files]
+    return chunks, files
+
+
+def align_by_step(bp_records, log_records, allow_unmatched=False, label=""):
+    """Pair unique nonzero steps of one chunk, retaining the FIRST snapshot
+    on duplicates.
+
+    Missing steps are an error by default to avoid silently biased reweighting.
+    """
+    def unique_by_step(records, kind):
+        unique = {}
+        duplicates = 0
+        for record in records:
+            step = record["step"]
+            if step == 0:
+                continue
+            if step in unique:
+                duplicates += 1
+                continue
+            unique[step] = record
+        if duplicates:
+            print(
+                f"WARNING: {label}{kind}: skipped {duplicates} duplicate "
+                "STEP records (kept first)."
+            )
+        return unique
+
+    bp = unique_by_step(bp_records, "BP")
+    logs = unique_by_step(log_records, "log/remlog")
+    only_bp = sorted(bp.keys() - logs.keys())
+    only_log = sorted(logs.keys() - bp.keys())
+    if only_bp or only_log:
+        msg = (
+            f"{label}Unmatched STEP records: BP-only={len(only_bp)} "
+            f"(examples: {only_bp[:10]}), log-only={len(only_log)} "
+            f"(examples: {only_log[:10]})."
+        )
+        if not allow_unmatched:
+            raise ValueError(
+                msg + " Make sure the BP/log output frequencies match, or use "
+                "--allow-unmatched to discard unmatched steps."
+            )
+        print("WARNING: " + msg + " Unmatched steps discarded.")
+
+    steps = sorted(bp.keys() & logs.keys())
+    if not steps:
+        raise ValueError(
+            f"{label}No common nonzero STEP records between BP and log/remlog."
+        )
+    return [(bp[step], logs[step]) for step in steps]
 
 
 def compute_log_weight(grid, applied_bias, beta, alpha):
@@ -307,6 +363,11 @@ def main():
     )
     ap.add_argument("--fix", "-f", type=float, default=0.0)
     ap.add_argument(
+        "--allow-unmatched",
+        action="store_true",
+        help="discard STEP values present in only one input (strict by default)",
+    )
+    ap.add_argument(
         "--skip",
         type=int,
         default=0,
@@ -337,35 +398,38 @@ def main():
     beta = (1000.0 * 4.184) / (8.314 * args.temperature)
     alpha = args.temperature / args.welltemp
 
-    bp_records, bp_files, nrc, bins = load_bp_series(
+    bp_chunks, bp_files, nrc, bins = load_bp_series(
         args.bias_meta_file, fix=args.fix
     )
-    log_records, log_files = load_log_series(args.log_meta_file)
+    log_chunks, log_files = load_log_series(args.log_meta_file)
+
+    if len(bp_chunks) != len(log_chunks):
+        raise ValueError(
+            f"File-count mismatch: {len(bp_files)} BP files vs "
+            f"{len(log_files)} log/remlog files.\n"
+            "The i-th BP file is paired with the i-th log/remlog file, so both "
+            "meta files must list the same runs in the same order."
+        )
+
+    # Align by STEP within each chunk (STEP restarts in each restarted run),
+    # then apply --skip and --ndata to the concatenated pairs.
+    pairs = []
+    for ichunk, (bp_chunk, log_chunk) in enumerate(zip(bp_chunks, log_chunks), 1):
+        label = f"chunk {ichunk} ({bp_files[ichunk-1].name}, " \
+                f"{log_files[ichunk-1].name}): "
+        pairs.extend(
+            align_by_step(bp_chunk, log_chunk, args.allow_unmatched, label)
+        )
 
     start = args.skip
     stop = None if args.ndata is None else start + args.ndata
+    pairs = pairs[start:stop]
 
-    bp_records = bp_records[start:stop]
-    log_records = log_records[start:stop]
+    if not pairs:
+        raise ValueError("No aligned snapshots remain after --skip/--ndata.")
 
-    if len(bp_records) != len(log_records):
-        raise ValueError(
-            f"Snapshot-count mismatch after slicing: "
-            f"{len(bp_records)} BP snapshots vs {len(log_records)} log snapshots.\n"
-            "Make sure the BP/log output frequencies and the ordering in both meta files match."
-        )
-
-    if not bp_records:
-        raise ValueError("No snapshots remain after slicing.")
-
-    step_mismatch = sum(
-        1 for b, r in zip(bp_records, log_records) if b["step"] != r["step"]
-    )
-    if step_mismatch:
-        print(
-            f"WARNING: STEP differs in {step_mismatch}/{len(bp_records)} aligned snapshots. "
-            "Alignment is by concatenated snapshot order."
-        )
+    bp_records = [b for b, _ in pairs]
+    log_records = [r for _, r in pairs]
 
     log_weights = np.asarray(
         [
