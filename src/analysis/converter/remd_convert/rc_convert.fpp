@@ -958,6 +958,23 @@ contains
       call error_msg('Setup_Convert> error: reacout_period in [OPTION] = 0. '// &
                      'Set it to monitor_period in [ReacCoord].')
 
+    ! the converted logfile and abmdfile are used together for reweighting,
+    ! which requires the same output steps
+    !
+    if (conv_log .and. conv_abmd .and. &
+        option%logout_period /= option%abmdout_period) then
+      write(MsgOut,'(A)') 'Setup_Convert> WARNING: logout_period '// &
+                          '(eneout_period if not set) and abmdout_period '// &
+                          'in [OPTION] are different.'
+      write(MsgOut,'(A)') '  The output steps of the converted logfile and '// &
+                          'abmdfile do not match, so they cannot be used '// &
+                          'together for reweighting.'
+      write(MsgOut,'(A,I10,A,I10)') '  logout_period = ', &
+                          option%logout_period, ', abmdout_period = ', &
+                          option%abmdout_period
+      write(MsgOut,'(A)') ''
+    end if
+
     if (option%nsteps == 0) &
       call error_msg('Setup_Convert> error: nsteps in [OPTION] = 0')
 
