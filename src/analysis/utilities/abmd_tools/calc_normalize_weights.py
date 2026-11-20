@@ -42,13 +42,13 @@ Use cumulative blocks with the default block size (5000 records/block):
     python calc_normalize_weights.py meta_global.dat \
         --block 20 -o global_weight
     -> uses records 1-100000
-    -> outputs weight_1-20_w1.dat, weight_1-20_w2.dat, ...
+    -> outputs weight_1-20_w1_global.dat, weight_1-20_w2_global.dat, ...
 
 Use 2000 records as one block:
     python calc_normalize_weights.py meta_global.dat \
         --block 20 --block-size 2000 -o global_weight
     -> uses records 1-40000
-    -> outputs weight_1-20_w1.dat, weight_1-20_w2.dat, ...
+    -> outputs weight_1-20_w1_global.dat, weight_1-20_w2_global.dat, ...
 
 If --block is omitted, all records are used unless --start/--end are specified.
 --block cannot be combined with --start/--end.
@@ -97,7 +97,7 @@ def read_meta(path):
 
 def read_weight_file(path):
     """
-    Read a calc_reweight_onewalker.py output file.
+    Read a calc_reweight.py output file.
 
     Returns
     -------
@@ -292,7 +292,7 @@ def main():
         if args.block is not None:
             # For block analysis, use a simple walker-based filename independent
             # of the local-weight input filename.
-            outpath = outdir / f"weight_1-{args.block}_w{iw}_gobal.dat"
+            outpath = outdir / f"weight_1-{args.block}_w{iw}{args.suffix}.dat"
         else:
             outpath = output_path_for(ds["path"], outdir, args.suffix)
 
