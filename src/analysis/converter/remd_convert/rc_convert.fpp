@@ -40,6 +40,9 @@ module rc_convert_mod
   private :: setup_convert
   private :: centering
   private :: get_replicate_name
+  private :: read_log_data
+  private :: is_log_title
+  private :: log_data_step
 
 contains
 
@@ -70,7 +73,7 @@ contains
     type(s_abmd),            intent(inout) :: abmd    
 
     ! local variables
-    integer                       :: i, j, k, m, n
+    integer                       :: i, j, k, m, n, jout
     integer                       :: num_conv_id, nlines
     integer                       :: num_open_files
     integer                       :: istep, parmid, unit_no, imdstep
@@ -346,38 +349,56 @@ contains
 
 
     ! read(i)/write(j) logfile header
+    !   (the header is found by its content, not by a fixed number of lines:
+    !    lines up to the column title "INFO: STEP ...", the separator line,
+    !    and the step 0 line written when initial velocities are generated)
     !
     if (conv_log) then
 
       do i = 1, option%num_replicas
         if (do_open_file(i)) then
 
-          ! check length of the header
-          read (log_unit_in(i),'(A)') line
-          if (line(1:17) == 'Generate_Velocity') then
-            n = 7
-          else
-            n = 1
-          end if
-
-          do_skip = .true.
+          jout = 0
           do j = 1, num_conv_id
-            m = conv_id(j)
-            if (m == param_index(i)) then
-              write(log_unit_out(j),'(A)') trim(line)
-              do k = 1, n
-                read (log_unit_in (i),'(A)') line
-                write(log_unit_out(j),'(A)') trim(line)
-              end do
-              do_skip = .false.
-            end if
+            if (conv_id(j) == param_index(i)) jout = j
           end do
 
-          if (do_skip) then
-            do k = 1, n
-              read (log_unit_in(i),'(A)') line
-            end do
-          end if
+          ! lines up to the column title
+          !
+          done = .false.
+          do while (.not. done)
+            read(log_unit_in(i),'(A)',iostat=ierr) line
+            if (ierr /= 0) &
+              call error_msg('Convert> error: column title line '// &
+                             '"INFO: STEP ..." is not found in logfile')
+            if (jout > 0) write(log_unit_out(jout),'(A)') trim(line)
+            done = is_log_title(line)
+          end do
+
+          ! separator line
+          !
+          read(log_unit_in(i),'(A)',iostat=ierr) line
+          if (ierr /= 0) &
+            call error_msg('Convert> error: unexpected end of logfile '// &
+                           'after the column title line')
+          if (jout > 0) write(log_unit_out(jout),'(A)') trim(line)
+
+          ! step 0 line (exists only when initial velocities are generated)
+          !
+          do
+            read(log_unit_in(i),'(A)',iostat=ierr) line
+            if (ierr /= 0) exit
+            if (len_trim(line) == 0) cycle
+            if (log_data_step(line) == 0) then
+              if (jout > 0) then
+                write(log_unit_out(jout),'(A)') trim(line)
+                write(log_unit_out(jout),'(A)') ''
+              end if
+            else
+              backspace(log_unit_in(i))
+            end if
+            exit
+          end do
 
         end if
       end do
@@ -557,28 +578,12 @@ contains
                 m = conv_id(j)
                 if (m == param_index(i)) then
 
-                  done = .false.
-                  do while (.not. done)
+                  call read_log_data(log_unit_in(i), imdstep, line)
 
-                    read(log_unit_in(i),'(A)',iostat=ierr) line
-
-                    if (ierr < 0) then
-                      write(0,*) trim(line)
-                      write(MsgOut,'(A,I10,A)') 'Convert> Something is wrong around ', imdstep, ' step in logfile'
-                      write(MsgOut,'(A,I10,A,I10)') 'Convert> error: ', ierr, &
-                                                    ' unit: ', log_unit_in(i)
-                      call error_msg('Convert> Convert is failed due to unrecognized lines in logfile')
-                    end if
-
-                    if (line(1:5) == 'INFO:') then
-                      if (mod(imdstep,option%logout_period) == 0) then
-                        write(log_unit_out(j),'(A)') trim(line)
-                        write(log_unit_out(j),'(A)') ''
-                      endif
-                      done = .true.
-                    end if
-
-                  end do
+                  if (mod(imdstep,option%logout_period) == 0) then
+                    write(log_unit_out(j),'(A)') trim(line)
+                    write(log_unit_out(j),'(A)') ''
+                  endif
 
                   do_skip = .false.
                   write(MsgOut,'(I5,A,I5,$)') log_unit_in(i),'>',log_unit_out(j)
@@ -586,16 +591,7 @@ contains
               end do
 
               if (do_skip) then
-
-                done = .false.
-                do while (.not. done)
-                  read (log_unit_in(i),'(A)') line
-                  if (line(1:5) == 'INFO:') then
-                    read (log_unit_in(i),'(A)') line
-                    done = .true.
-                  end if
-                end do
-
+                call read_log_data(log_unit_in(i), imdstep, line)
               end if
 
             end if
@@ -1078,5 +1074,108 @@ contains
     return
 
   end function get_replicate_name
+
+  !======1=========2=========3=========4=========5=========6=========7=========8
+  !
+  !  Subroutine    read_log_data
+  !> @brief        read the next data line of MD steps from logfile
+  !! @authors      SI
+  !! @param[in]    unit_no : unit number of logfile
+  !! @param[in]    imdstep : current MD step (for error message)
+  !! @param[inout] line    : data line
+  !
+  !======1=========2=========3=========4=========5=========6=========7=========8
+
+  subroutine read_log_data(unit_no, imdstep, line)
+
+    ! formal arguments
+    integer,                 intent(in)    :: unit_no
+    integer,                 intent(in)    :: imdstep
+    character(*),            intent(inout) :: line
+
+    ! local variables
+    integer                  :: ierr
+
+
+    ! skip blank lines, column title lines, velocity generation messages,
+    ! and step 0 lines, which may appear in concatenated logfiles
+    !
+    do
+      read(unit_no,'(A)',iostat=ierr) line
+
+      if (ierr /= 0) then
+        write(0,*) trim(line)
+        write(MsgOut,'(A,I10,A)') 'Convert> Something is wrong around ', &
+                                  imdstep, ' step in logfile'
+        write(MsgOut,'(A,I10,A,I10)') 'Convert> error: ', ierr, &
+                                      ' unit: ', unit_no
+        call error_msg('Convert> Convert is failed due to unrecognized '// &
+                       'lines in logfile')
+      end if
+
+      if (log_data_step(line) > 0) exit
+    end do
+
+    return
+
+  end subroutine read_log_data
+
+  !======1=========2=========3=========4=========5=========6=========7=========8
+  !
+  !  Function      is_log_title
+  !> @brief        check if the line is the column title line of logfile
+  !! @authors      SI
+  !! @param[in]    line : line of logfile
+  !
+  !======1=========2=========3=========4=========5=========6=========7=========8
+
+  function is_log_title(line)
+
+    ! return value
+    logical                  :: is_log_title
+
+    ! formal arguments
+    character(*),            intent(in)    :: line
+
+
+    is_log_title = (line(1:5) == 'INFO:' .and. index(line, 'STEP') > 0)
+
+    return
+
+  end function is_log_title
+
+  !======1=========2=========3=========4=========5=========6=========7=========8
+  !
+  !  Function      log_data_step
+  !> @brief        get the step number of the data line of logfile
+  !! @authors      SI
+  !! @param[in]    line : line of logfile
+  !! @return       step number (-1 if the line is not a data line)
+  !
+  !======1=========2=========3=========4=========5=========6=========7=========8
+
+  function log_data_step(line)
+
+    ! return value
+    integer                  :: log_data_step
+
+    ! formal arguments
+    character(*),            intent(in)    :: line
+
+    ! local variables
+    integer                  :: istep, ierr
+
+
+    log_data_step = -1
+
+    if (line(1:5) /= 'INFO:') return
+    if (is_log_title(line))   return
+
+    read(line(6:),*,iostat=ierr) istep
+    if (ierr == 0) log_data_step = istep
+
+    return
+
+  end function log_data_step
 
 end module rc_convert_mod
