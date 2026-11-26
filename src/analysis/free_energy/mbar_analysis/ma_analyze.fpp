@@ -173,6 +173,16 @@ contains
       endif
     endif
 
+    ! targetfile is required for EneAll, REST, and MBGO
+    !
+    if (option%input_type == InputTypeEneAll .or. &
+        option%input_type == InputTypeREST   .or. &
+        option%input_type == InputTypeMBGO) then
+      if (input%targetfile == '') &
+        call error_msg('Analyze> Please set targetfile in [INPUT] '// &
+                       'for input_type = EneAll, REST, or MBGO')
+    end if
+
     ! build data_k
     !
     if (option%input_type == InputTypeCV .or. option%input_type == InputTypeUS) then
@@ -230,11 +240,6 @@ contains
         else if (option%input_type == InputTypeEnePair .or. option%input_type == InputTypeFEP) then
           data_k(i)%vtarget(:) = 0.0_wp
 
-        else if (option%input_type == InputTypeEneAll .or. option%input_type == InputTypeREST .or. option%input_type == InputTypeMBGO) then
-          do j = 1, nstep
-            data_k(i)%vtarget(j) = data_k(i)%v(j, i)
-          end do
-        
         end if
 
       end do
