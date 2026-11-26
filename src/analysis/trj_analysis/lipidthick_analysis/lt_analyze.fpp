@@ -236,20 +236,21 @@ contains
         nrs_pre = molecule%residue_no(iatm)
         first = i
 
-      else if (i == n_mematm) then
-        last = i
-
-        com = residue_com(trajectory%coord, molecule%mass, membrane%atom, first, last)
-
-        ! calculation for the last molecule
-        !
-        do j = first, last
-          jatm = membrane%atom%idx(j)
-          ul_idx(j) = sign(1.0_wp, com(3))
-        end do
-
       end if
     end do
+
+    if (nmol > 0) then
+      last = n_mematm
+
+      com = residue_com(trajectory%coord, molecule%mass, membrane%atom, first, last)
+
+      ! calculation for the last molecule
+      !
+      do j = first, last
+        jatm = membrane%atom%idx(j)
+        ul_idx(j) = sign(1.0_wp, com(3))
+      end do
+    end if
 
     num_upper = count(ul_idx > 0.0_wp)
     num_lower = count(ul_idx < 0.0_wp)
