@@ -2195,8 +2195,8 @@ fi
 ## QSimulate-QM/MM calculation
 #
 AC_ARG_ENABLE([qsimulate],
-    [AS_HELP_STRING([--enable-qsimulate],[enable QSimulate integration.])]
-	[], [enable_qsimulate=yes])
+    [AS_HELP_STRING([--enable-qsimulate],[enable QSimulate integration.])],
+	[], [enable_qsimulate=no])
 AM_CONDITIONAL(QSIMULATE, test x"${enable_qsimulate}" = x"yes")
 if  test x"${enable_qsimulate}" = x"yes"; then
   AC_DEFINE(QSIMULATE, 1, [defined if QSimulate is used.])
