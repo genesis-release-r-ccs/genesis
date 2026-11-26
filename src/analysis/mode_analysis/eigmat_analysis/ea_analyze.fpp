@@ -175,7 +175,7 @@ contains
     ! calculate the contribution of each mode 
     !
     msf = 0.0_wp
-    do i = 1, nvcv-7
+    do i = 1, nvcv-6
       msf = msf + eigval(i)
     end do
 
@@ -183,7 +183,7 @@ contains
     acu  = 0.0_wp
     acu2 = 0.0_wp
 
-    do i = 1, nvcv-7
+    do i = 1, nvcv-6
       j   = j + 1
       r   = eigval(i)
       s   = eigval(i)/msf
