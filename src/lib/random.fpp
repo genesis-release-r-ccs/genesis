@@ -75,6 +75,8 @@ contains
 
     call get_size_of_dsfmt_t(dsfmt_size)
     allocate(g_dsfmt(dsfmt_size), g_dsfmt_stock(dsfmt_size))
+    g_dsfmt(:)       = achar(0)
+    g_dsfmt_stock(:) = achar(0)
 
     call dsfmt_init_gen_rand(g_dsfmt, iseed)
 
@@ -115,6 +117,8 @@ contains
     call get_size_of_dsfmt_t(dsfmt_size)
     allocate(g_dsfmt_omp(dsfmt_size,nthread), &
              g_dsfmt_stock_omp(dsfmt_size,nthread))
+    g_dsfmt_omp(:,:)       = achar(0)
+    g_dsfmt_stock_omp(:,:) = achar(0)
 
     do i = 1, nthread
       call dsfmt_init_gen_rand(g_dsfmt_omp(1,i), iseed(i))
