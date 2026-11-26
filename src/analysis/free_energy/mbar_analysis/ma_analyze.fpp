@@ -28,7 +28,8 @@ module ma_analyze_mod
   use string_mod
   use messages_mod
   use constants_mod
-  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan, &
+                                            ieee_is_nan
 #ifdef OMP
   use omp_lib
 #endif
@@ -1758,6 +1759,7 @@ contains
 
       pmf_min = 1000000.0_wp
       do ibin = 1, nbin
+        if (ieee_is_nan(pmf0(1)%v(ibin))) cycle
         if (pmf_min > pmf0(1)%v(ibin)) then
           pmf_min_idx = ibin
           pmf_min = pmf0(1)%v(ibin)
