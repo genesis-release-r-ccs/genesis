@@ -161,7 +161,7 @@ contains
 
 
     ! formats
-100 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',1x,a4,1x,a6,1x,i7,1x,a4' | ',F6.3,2F9.3)
+100 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',1x,a4,1x,a6,1x,i7,1x,a4,' | ',F6.3,2F9.3)
 102 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',1x,a4,1x,a6)
 104 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',1x,a4,1x,a6,1x,i7,1x,a4)
 106 format('snapshot',i10,' : ',i10,' | ',i7,1x,a4,1x,a6,1x,i7,1x,a4,' .. ',i7,1x,a4,1x,a6,1x,i7,1x,a4)

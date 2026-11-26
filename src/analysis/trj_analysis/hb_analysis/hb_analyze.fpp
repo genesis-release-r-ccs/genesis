@@ -107,8 +107,8 @@ contains
 
 
     ! formats
-100 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',a4,1x,a6,1x,i7,1x,a4' | ',F6.3,2F9.3)
-102 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',a4,1x,a6,1x,i7,1x,a4' | ',i10)
+100 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',a4,1x,a6,1x,i7,1x,a4,' | ',F6.3,2F9.3)
+102 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',a4,1x,a6,1x,i7,1x,a4,' | ',i10)
 104 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',a4,1x,a6)
 106 format(i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',a4,1x,a6,1x,i7,1x,a4)
 108 format('snapshot',i10,' : ',i10,' | ',a4,1x,a6,1x,i7,1x,a4,' .. ',a4,1x,a6,1x,i7,1x,a4)

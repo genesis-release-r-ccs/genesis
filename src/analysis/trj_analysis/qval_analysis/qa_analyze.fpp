@@ -182,7 +182,7 @@ contains
     integer                   :: idx, jdx
 
     ! format
-100 format(i8,' | ',i8,a5,a7,i5,1x,a1,1x,a5' ... ',i8,a5,a7,i5,1x,a1,1x,a5' | ',f5.3)
+100 format(i8,' | ',i8,a5,a7,i5,1x,a1,1x,a5,' ... ',i8,a5,a7,i5,1x,a1,1x,a5,' | ',f5.3)
 
     ! molecule information
     !

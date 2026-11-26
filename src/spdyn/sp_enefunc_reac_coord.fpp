@@ -126,7 +126,7 @@ contains
           write(MsgOut,'(A,I5)') ' # of distances  = ', enefunc%reac_coord%funcgrp(i)/2
           write(MsgOut,'(A)')    ' distancelist: '
           do j = 1, enefunc%reac_coord%funcgrp(i)/2
-            write(MsgOut,'(" group = (",i3,",",i3,")"$)')                 &
+            write(MsgOut,'(" group = (",i3,",",i3,")",$)')                 &
                            enefunc%reac_coord%grouplist(2*j-1,i),          &
                            enefunc%reac_coord%grouplist(2*j,i)
             write(MsgOut,'(" weight = ",f8.3," exponent = ",i5,$)')       &
@@ -143,7 +143,7 @@ contains
           write(MsgOut,'(A,I5)') ' # of angles     = ', enefunc%reac_coord%funcgrp(i)/3
           write(MsgOut,'(A)')    ' anglelist   : '
           do j = 1, enefunc%reac_coord%funcgrp(i)/3
-            write(MsgOut,'(" group = (",i3,",",i3,",",i3,")"$)')          &
+            write(MsgOut,'(" group = (",i3,",",i3,",",i3,")",$)')          &
                            enefunc%reac_coord%grouplist(3*j-2,i),          &
                            enefunc%reac_coord%grouplist(3*j-1,i),          &
                            enefunc%reac_coord%grouplist(3*j,i)
@@ -158,7 +158,7 @@ contains
           write(MsgOut,'(A,I5)') ' # of dihedrals  = ', enefunc%reac_coord%funcgrp(i)/4
           write(MsgOut,'(A)')    ' dihedrallist: ' 
           do j = 1, enefunc%reac_coord%funcgrp(i)/4
-            write(MsgOut,'(" group = (",i3,",",i3,",",i3,",",i3,")"$)')   &
+            write(MsgOut,'(" group = (",i3,",",i3,",",i3,",",i3,")",$)')   &
                            enefunc%reac_coord%grouplist(4*j-3,i),          &
                            enefunc%reac_coord%grouplist(4*j-2,i),          &
                            enefunc%reac_coord%grouplist(4*j-1,i),          &

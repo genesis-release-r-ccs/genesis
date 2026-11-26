@@ -379,7 +379,7 @@ contains
             write(MsgOut, '(/,"Image ", &
                               "   dEqm     (kcal/mol)", &
                               "   dFqmmm_f (kcal/mol)", &
-                              "   dFqmmm_b (kcal/mol)"  &
+                              "   dFqmmm_b (kcal/mol)", &
                               "   dF_f     (kcal/mol)", &
                               "   dF_b     (kcal/mol)")')
             write(MsgOut, '(116("-"))')

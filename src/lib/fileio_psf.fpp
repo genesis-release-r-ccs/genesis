@@ -1489,7 +1489,7 @@ contains
     write(file,'(/I10,1X,"!NTITLE")') 1
 
     call date_and_time(date, time, zone, date_time)
-    write(file,'("*  DATE:",i6,"/",i0"/",i2,i7,":",i2.2,":",i2.2)') &
+    write(file,'("*  DATE:",i6,"/",i0,"/",i2,i7,":",i2.2,":",i2.2)') &
              date_time(2), date_time(3), MOD(date_time(1),100),     &
              date_time(5), date_time(6), date_time(7)
 
