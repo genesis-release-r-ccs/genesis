@@ -680,7 +680,7 @@ contains
       do iy = id+1, niy, nthread
         iys = y_start(my_city_rank) + niy * my_z_rank - 1 + iy
         do iz = 1, ngrid(3)
-          ftqdf_localB(iz,ix,iy) = cmplx(theta(ix,iys,iz)) * &
+          ftqdf_localB(iz,ix,iy) = cmplx(theta(ix,iys,iz), kind=wp) * &
                ftqdf_localB(iz,ix,iy)
         end do
       end do
@@ -691,7 +691,7 @@ contains
         iys = iy - y_start1(my_city_rank) + 1
         do ix = x_start1(my_city_rank), x_end1(my_city_rank)
           ixs = ix - x_start1(my_city_rank) + 1
-          ftqdf_localB(ixs,iys,iz) = cmplx(theta(ix,iy,iz)) * &
+          ftqdf_localB(ixs,iys,iz) = cmplx(theta(ix,iy,iz), kind=wp) * &
                ftqdf_localB(ixs,iys,iz)
         end do
       end do
