@@ -28,6 +28,7 @@ module ma_analyze_mod
   use string_mod
   use messages_mod
   use constants_mod
+  use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
 #ifdef OMP
   use omp_lib
 #endif
@@ -112,7 +113,6 @@ module ma_analyze_mod
   private :: logsumexp1dn
   private :: logsumexp1d2
   private :: std
-  private :: minval_from_not_nan
   private :: assign_bin_1d
 
 contains
@@ -327,6 +327,7 @@ contains
 
     ! output f_k and pmf
     !
+    if (.not. allocated(bin_k)) allocate(bin_k(1))
     call output_mbar(option, output, bin_k(1), f_k, pmf, weight_k, time_k)
 
 
@@ -1781,8 +1782,6 @@ contains
       allocate(pmf_i(1))
       allocate(pmf_i(1)%v(nbin))
 
-      !pmf_min = minval_from_not_nan(pmf0(1)%v)
-      !pmf_i(1)%v(1:nbin) = pmf0(1)%v(1:nbin) - pmf_min
       pmf_i(1)%v(1:nbin) = pmf0(1)%v(1:nbin)
 
     end if
@@ -1870,7 +1869,6 @@ contains
     integer                  :: ibrella, istep, ibin
     integer                  :: nbrella, nbin, nsum
 
-    real(wp)                 :: ZERO = 0.0_wp
     real(wp)                 :: NaN
 
     real(wp),  allocatable   :: u_kln(:,:,:)
@@ -1881,7 +1879,7 @@ contains
     integer,   allocatable   :: bin_kn(:,:)
 
 
-    NaN  = 0.0_wp/ZERO
+    NaN  = ieee_value(0.0_wp, ieee_quiet_nan)
 
     nbrella = size(u_kl(:,1))
 
@@ -2000,17 +1998,12 @@ contains
     integer                  :: ibrella, istep, ibin
     integer                  :: nbrella, nbin, nsum
 
-    real(wp)                 :: ZERO = 0.0_wp
-    real(wp)                 :: NaN
-
     real(wp),  allocatable   :: u_kln(:,:,:)
     real(wp),  allocatable   :: u_kn(:,:)
     integer,   allocatable   :: N_k(:)
     real(wp),  allocatable   :: log_w_kn(:,:)
     real(wp),  allocatable   :: log_w_n(:)
 
-
-    NaN  = 0.0_wp/ZERO
 
     nbrella = size(u_kl(:,1))
 
@@ -2118,15 +2111,15 @@ contains
     integer                  :: ibin_pmf, ibin_x, ibin_y
     integer                  :: ncol
     character(64)            :: fmt
+    logical                  :: do_pmf
 
-    real(wp)                 :: ZERO = 0.0_wp
     real(wp)                 :: NaN, KBT
     real(wp)                 :: out_unit
 
     real(wp),    allocatable :: f_k2d(:,:), pmf1d(:), pmf2d(:,:)
 
 
-    NaN  = 0.0_wp/ZERO
+    NaN  = ieee_value(0.0_wp, ieee_quiet_nan)
     KBT  = KB * option%target_temperature
     if (option%out_unit == 'kcal/mol') then
       out_unit = KBT
@@ -2179,7 +2172,12 @@ contains
 
     ! output pmf file
     !
-    if ((output%pmffile /= '') .and. (option%num_grids(1) > 0)) then
+    do_pmf = .false.
+    if (output%pmffile /= '' .and. allocated(option%num_grids)) then
+      do_pmf = option%num_grids(1) > 0
+    end if
+
+    if (do_pmf) then
 
       call open_file(file, output%pmffile, IOFileOutputNew)
 
@@ -2924,47 +2922,6 @@ contains
     return
 
   end function std
-
-  !======1=========2=========3=========4=========5=========6=========7=========8
-
-  function minval_from_not_nan(x)
-
-    ! return value
-    real(wp)                 :: minval_from_not_nan
-
-    ! formal arguments
-    real(wp),                intent(in)    :: x(:)
-
-    ! local variables
-    integer                  :: i, j, n
-    real(wp)                 :: ZERO = 0.0_wp
-    real(wp)                 :: NaN
-
-
-    NaN = 0.0_wp/ZERO
-    n = size(x(:))
-
-    i = 1
-    do while(x(i) == NaN)
-      i = i + 1
-      if (i > n) then
-        minval_from_not_nan = NaN
-        return
-      end if
-    end do
-    minval_from_not_nan = x(i)
-
-    do j = i+1, n
-      if (x(j) .ne. NaN) then
-        if (x(j) < minval_from_not_nan) then
-          minval_from_not_nan = x(j)
-        end if
-      end if
-    end do
-
-    return
-
-  end function minval_from_not_nan
 
   !======1=========2=========3=========4=========5=========6=========7=========8
 
