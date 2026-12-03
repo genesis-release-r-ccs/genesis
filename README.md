@@ -1,3 +1,3 @@
-# genesis-2.2.0
-Source code for genesis 2.2.0
+# genesis-2.2.1
+Source code for genesis 2.2.1
 Please see  GENESIS website
